@@ -1,8 +1,10 @@
 import { Link } from "react-router";
 import { ArrowRight, ExternalLink } from "lucide-react";
+import { BlogCategoryGridSection } from "@/components/blog/blog-category-grid-section";
 import { Button } from "@/components/ui/button";
 import { GithubIcon, GitlabIcon, DockerIcon } from "@/components/ui/brand-icons";
 import { siteConfig } from "@/lib/constants/navigation";
+import type { BlogPostsPage } from "@/lib/content/types";
 
 type Project = {
   emoji: string;
@@ -125,7 +127,14 @@ function ProjectLink({ project }: { project: Project }) {
   );
 }
 
-export function ProjectsPage() {
+type ProjectsPageProps = {
+  blogSection: {
+    categorySlug: string;
+    initialPage: BlogPostsPage;
+  };
+};
+
+export function ProjectsPage({ blogSection }: ProjectsPageProps) {
   return (
     <div className="bg-slate-950">
       {/* Hero */}
@@ -192,7 +201,7 @@ export function ProjectsPage() {
             {featured.map((p) => (
               <div
                 key={p.title}
-                className="flex flex-col rounded-2xl border border-slate-800/50 bg-slate-900/40 p-7 backdrop-blur-md transition-colors duration-200 hover:border-brand-blue/40"
+                className="flex flex-col rounded-2xl border border-slate-800/50 bg-slate-700/50 p-7 backdrop-blur-md transition-colors duration-200 hover:border-brand-blue/40"
               >
                 <span className="mb-4 block text-4xl">{p.emoji}</span>
                 <h3 className="mb-2 text-xl font-semibold text-white">
@@ -209,72 +218,81 @@ export function ProjectsPage() {
         </div>
       </section>
 
-      {/* Open source */}
-      <section className="border-b border-slate-800/50 bg-slate-900 px-6 py-20">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="mb-2 text-2xl font-bold tracking-tight text-white md:text-3xl">
-            Open source & experimentos
-          </h2>
-          <p className="mb-10 max-w-2xl text-slate-400">
-            Repositórios públicos documentados de servidores MCP a Smart
-            Contracts, em Node.js e Python.
-          </p>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {openSource.map((p) => (
-              <div
-                key={p.title}
-                className="flex flex-col rounded-2xl border border-slate-800/50 bg-slate-950/40 p-6 backdrop-blur-md transition-all duration-200 hover:border-brand-teal/40 hover:shadow-lg hover:shadow-brand-teal/5"
-              >
-                <span className="mb-4 block text-3xl">{p.emoji}</span>
-                <h3 className="mb-2 font-semibold text-white">{p.title}</h3>
-                <p className="mb-4 flex-1 text-base leading-relaxed text-slate-400">
-                  {p.description}
-                </p>
-                <TagList tags={p.tags} />
-                <ProjectLink project={p} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <BlogCategoryGridSection
+        categorySlug={blogSection.categorySlug}
+        initialPage={blogSection.initialPage}
+        variant="landing"
+        eyebrow="Site / Landing Page"
+        title="Portfólio"
+        viewAllHref="/blog"
+      />
 
-      {/* Esta plataforma */}
+      {/* Open source */}
       <section className="border-b border-slate-800/50 px-6 py-20">
+
         <div className="mx-auto max-w-5xl">
-          <div className="overflow-hidden rounded-2xl border border-slate-800/50 bg-slate-900/40 backdrop-blur-md md:grid md:grid-cols-[1fr_1.2fr]">
-            <div className="border-b border-slate-800/50 bg-slate-950/40 p-7 md:border-b-0 md:border-r">
-              <span className="mb-4 block text-4xl">{thisPlatform.emoji}</span>
-              <h2 className="mb-2 text-xl font-semibold text-white">
-                {thisPlatform.title}
-              </h2>
-              <p className="mb-5 text-base leading-relaxed text-slate-400">
-                {thisPlatform.description}
-              </p>
-              <TagList tags={thisPlatform.tags} />
-              <ProjectLink project={thisPlatform} />
-            </div>
-            <div className="p-7">
-              <div className="flex items-center gap-2 border-b border-slate-800/60 pb-3 font-mono text-xs text-slate-500">
-                <span className="h-2.5 w-2.5 rounded-full bg-red-500/70" />
-                <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/70" />
-                <span className="h-2.5 w-2.5 rounded-full bg-green-500/70" />
-                <span className="ml-2">arquitetura.txt</span>
-              </div>
-              <pre className="overflow-x-auto pt-4 font-mono text-xs leading-relaxed text-slate-400">
-{`Node process único · react-router-hono-server
-  |
-  |-- /api/*           Hono -> Drizzle -> Postgres
-  |-- /, /sobre, /blog SSR + SEO + Open Graph
-  |-- /login           Supabase Auth
-  \`-- /dashboard/**    client-side, sem dado sensível no SSR`}
-              </pre>
+            <h2 className="mb-2 text-2xl font-bold tracking-tight text-white md:text-3xl">
+              Open source & experimentos
+            </h2>
+            <p className="mb-10 max-w-2xl text-slate-400">
+              Repositórios públicos documentados de servidores MCP a Smart
+              Contracts, em Node.js e Python.
+            </p>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {openSource.map((p) => (
+                <div
+                  key={p.title}
+                  className="flex flex-col rounded-2xl border border-slate-800/50 bg-slate-700/50 p-6 backdrop-blur-md transition-all duration-200 hover:border-brand-teal/40 hover:shadow-lg hover:shadow-brand-teal/5"
+                >
+                  <span className="mb-4 block text-3xl">{p.emoji}</span>
+                  <h3 className="mb-2 font-semibold text-white">{p.title}</h3>
+                  <p className="mb-4 flex-1 text-base leading-relaxed text-slate-400">
+                    {p.description}
+                  </p>
+                  <TagList tags={p.tags} />
+                  <ProjectLink project={p} />
+                </div>
+              ))}
             </div>
           </div>
-        </div>
+
+        {/* <!-- Esta plataforma --> */}
+          {/* <div className="mx-auto max-w-5xl">
+            <div className="overflow-hidden rounded-2xl border border-slate-800/50 bg-slate-900/40 backdrop-blur-md md:grid md:grid-cols-[1fr_1.2fr]">
+              <div className="border-b border-slate-800/50 bg-slate-950/40 p-7 md:border-b-0 md:border-r">
+                <span className="mb-4 block text-4xl">{thisPlatform.emoji}</span>
+                <h2 className="mb-2 text-xl font-semibold text-white">
+                  {thisPlatform.title}
+                </h2>
+                <p className="mb-5 text-base leading-relaxed text-slate-400">
+                  {thisPlatform.description}
+                </p>
+                <TagList tags={thisPlatform.tags} />
+                <ProjectLink project={thisPlatform} />
+              </div>
+              <div className="p-7">
+                <div className="flex items-center gap-2 border-b border-slate-800/60 pb-3 font-mono text-xs text-slate-500">
+                  <span className="h-2.5 w-2.5 rounded-full bg-red-500/70" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/70" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-green-500/70" />
+                  <span className="ml-2">arquitetura.txt</span>
+                </div>
+                <pre className="overflow-x-auto pt-4 font-mono text-xs leading-relaxed text-slate-400">
+  {`Node process único · react-router-hono-server
+    |
+    |-- /api/*           Hono -> Drizzle -> Postgres
+    |-- /, /sobre, /blog SSR + SEO + Open Graph
+    |-- /login           Supabase Auth
+    \`-- /dashboard/**    client-side, sem dado sensível no SSR`}
+                </pre>
+              </div>
+            </div>
+          </div> */}
+        {/* Fim da plataforma */}
       </section>
 
       {/* Links verificáveis */}
-      <section className="px-6 py-20">
+      <section className="px-6 py-20 bg-slate-900">
         <div className="mx-auto max-w-5xl">
           <h2 className="mb-10 text-center text-2xl font-bold tracking-tight text-white md:text-3xl">
             Código verificável
@@ -305,7 +323,7 @@ export function ProjectsPage() {
                 href={item.href}
                 target="_blank"
                 rel="noreferrer"
-                className="group rounded-2xl border border-slate-800/50 bg-slate-900/40 p-6 backdrop-blur-md transition-colors duration-200 hover:border-brand-blue/40"
+                className="group rounded-2xl border border-slate-800/50 bg-slate-950/80 p-6 backdrop-blur-md transition-colors duration-200 hover:border-brand-blue/40"
               >
                 <span className="mb-4 inline-flex text-brand-blue">
                   {item.icon}

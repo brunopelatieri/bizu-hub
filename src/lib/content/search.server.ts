@@ -2,17 +2,12 @@ import {
   and,
   desc,
   eq,
-  exists,
   ilike,
-  notExists,
   or,
 } from "drizzle-orm";
 import { getDb } from "@/db";
-import { categories, postCategories, posts } from "@/db/schema";
-import {
-  ALL_FILTER_SLUG,
-  UNCATEGORIZED_FILTER_SLUG,
-} from "@/lib/content/category-constants";
+import { posts } from "@/db/schema";
+import { buildPublishedPostsCategoryCondition } from "@/lib/content/blog-category-filter.server";
 import { escapeIlike } from "@/lib/content/escape-ilike";
 import { attachCategoriesToPosts } from "@/lib/content/post-categories.server";
 import { calculateReadTime } from "@/lib/content/read-time";
@@ -32,30 +27,10 @@ export async function searchPublishedPosts(
     ilike(posts.content, pattern),
   )!;
 
-  let categoryCondition;
-  if (categorySlug === ALL_FILTER_SLUG) {
-    categoryCondition = undefined;
-  } else if (categorySlug === UNCATEGORIZED_FILTER_SLUG) {
-    categoryCondition = notExists(
-      db
-        .select({ id: postCategories.postId })
-        .from(postCategories)
-        .where(eq(postCategories.postId, posts.id)),
-    );
-  } else {
-    categoryCondition = exists(
-      db
-        .select({ id: postCategories.postId })
-        .from(postCategories)
-        .innerJoin(categories, eq(postCategories.categoryId, categories.id))
-        .where(
-          and(
-            eq(postCategories.postId, posts.id),
-            eq(categories.slug, categorySlug),
-          ),
-        ),
-    );
-  }
+  const categoryCondition = buildPublishedPostsCategoryCondition(
+    db,
+    categorySlug,
+  );
 
   const conditions = [eq(posts.status, "published"), textMatch];
   if (categoryCondition) {

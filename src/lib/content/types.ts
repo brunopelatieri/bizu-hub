@@ -25,3 +25,25 @@ export type BlogPostSummary = {
   readTime: string;
   categories: PostCategorySummary[];
 };
+
+export type BlogPostsPageParams = {
+  categorySlug: string;
+  limit?: number;
+  cursor?: string;
+};
+
+export type BlogPostsPage = {
+  posts: BlogPostSummary[];
+  nextCursor: string | null;
+  hasMore: boolean;
+};
+
+export type BlogCategoryGridSectionProps = {
+  categorySlug: string;
+  initialPage: BlogPostsPage;
+  eyebrow?: string;
+  title?: string;
+  viewAllHref?: string;
+  viewAllLabel?: string;
+  variant?: "landing" | "default";
+};

@@ -105,7 +105,7 @@ Se a mudança afetar agentes/LLMs, atualize também `.cursor/rules/`.
 - `src/components/layout/site-nav-links.tsx` — `NavLink` com estado ativo + prop `onNavigate` para fechar Sheet.
 - `src/components/layout/site-header.tsx` refatorado: desktop `≥ md` inline; mobile `< md` hambúrguer + `Sheet` lateral (direita) com nav + botões de auth.
 - Anti-overflow: `shrink-0` no logo, `min-w-0` no container de nav, `px-4 sm:px-6` adaptável.
-- **`headerNavItems` vs `navItems`**: o header contém apenas Home/Sobre/Projetos/Contato (4 itens) para manter compactação visual. Blog é vitrine secundária — acessível na landing via `BlogSection`, no footer e via link direto. Essa distinção mantém a navegação principal focada em conversão (Contato/Fale com Especialista).
+- **`headerNavItems` vs `navItems`**: o header contém apenas Home/Sobre/Projetos/Contato (4 itens) para manter compactação visual. Blog é vitrine secundária — acessível na landing via `BlogCategoryGridSection`, em `/projetos`, no footer e via link direto. Essa distinção mantém a navegação principal focada em conversão (Contato/Fale com Especialista).
 
 ## Infraestrutura Client-side (atualizada Jun 26 2026)
 
@@ -169,7 +169,7 @@ Se a mudança afetar agentes/LLMs, atualize também `.cursor/rules/`.
 - **JSON-LD `TechArticle` em `src/routes/blog-post.tsx`** — dinâmico por post, com `author/@id` e `publisher/@id` referenciando o `@graph` global. Renderizado via fragment no corpo do componente.
 - **`public/robots.txt`** — `Disallow: /login`, `/auth/`, `/dashboard/`. Aponta para sitemap.
 - **`public/sitemap.xml`** — rotas estáticas (home, sobre, projetos, blog, contato). Posts do blog não estão incluídos dinamicamente — atualizar manualmente ao publicar posts relevantes.
-- **Alt em imagens de conteúdo:** `post.cover` em `blog-section.tsx` (home preview) e `blog-post.tsx` (artigo) usam `alt={\`Capa do post: ${post.title}\`}` — dinâmico e descritivo.
+- **Alt em imagens de conteúdo:** `post.cover` em `blog-post-card.tsx` (landing/projetos) e `blog-post.tsx` (artigo) usam `alt` dinâmico descritivo.
 
 ## Blog Dinâmico com Mídia Relacional (spec 001 — Jun 2026)
 
@@ -181,11 +181,12 @@ Se a mudança afetar agentes/LLMs, atualize também `.cursor/rules/`.
 - `post_media`: postId (FK cascade), mediaType (`mp3`|`mp4`), deliveryMode (`embed`|`file`), url, title, position.
 - `post_attachments`: postId (FK cascade), name, description, url, position.
 - **readTime:** calculado em `src/lib/content/read-time.ts` (200 palavras/min). Não armazenado.
-- **Loaders:** `getAllPosts()`, `getPostBySlug()` em `posts.server.ts`; `getCategoriesForBlogMenu()` em `categories.server.ts`. Filtram `status = 'published'`.
+- **Loaders:** `getAllPosts()`, `getPostBySlug()`, `getPublishedPostsPage()` em `posts.server.ts`; `getCategoriesForBlogMenu()` em `categories.server.ts`. Filtram `status = 'published'`.
 - **Blog `/blog`:** busca assíncrona (`GET /api/blog/search`, debounce 300 ms, ≥3 chars); preview dropdown + grid; combina com filtro client-side por categoria (`BlogCategoryFilter`); sentinela `sem-categoria` para posts sem categorias; badges via `PostCategoryBadges`.
-- **Landing:** `home.tsx` loader → `BlogSection` com posts do Drizzle (não usa `posts.ts`).
-- **Componentes:** `PostGallery`, `PostMedia`, `PostAttachments`, `PostCategoryBadges`, `BlogCategoryFilter`, `BlogSearchCombobox`, `BlogPostGrid` em `src/components/blog/`.
-- **Hook busca:** `useBlogSearch` em `src/lib/blog/use-blog-search.ts` (AbortController, estados idle/typing/loading/results/empty/error).
+- **Seções públicas (spec 004):** `BlogCategoryGridSection` — grade 2 cols (&lt; `lg`) / 3 cols (`lg+`); 1º lote SSR (6 posts) + scroll infinito via `GET /api/blog/posts?category=&cursor=&limit=6`; hook `useBlogInfiniteScroll`.
+- **Landing e `/projetos`:** loaders retornam `blogSection.initialPage` via `getPublishedPostsPage({ categorySlug: "todos", limit: 6 })`.
+- **Componentes:** `PostGallery`, `PostMedia`, `PostAttachments`, `PostCategoryBadges`, `BlogCategoryFilter`, `BlogSearchCombobox`, `BlogPostGrid`, `BlogPostCard`, `BlogCategoryGrid`, `BlogCategoryGridSection` em `src/components/blog/`.
+- **Hooks:** `useBlogSearch` em `src/lib/blog/use-blog-search.ts`; `useBlogInfiniteScroll` em `src/lib/blog/use-blog-infinite-scroll.ts`.
 - **Markdown:** renderizado com `react-markdown` + `remark-gfm`.
 - **Seeds (3 scripts — Jun 2026):**
   - `npm run db:seed` → 3 posts originais (`onConflictDoNothing` por slug).

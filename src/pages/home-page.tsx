@@ -1,19 +1,22 @@
 import { AboutSection } from "@/components/landing/about-section";
 import { AudienceSection } from "@/components/landing/audience-section";
-import { BlogSection } from "@/components/landing/blog-section";
+import { BlogCategoryGridSection } from "@/components/blog/blog-category-grid-section";
 import { CtaSection } from "@/components/landing/cta-section";
 import { FaqSection } from "@/components/landing/faq-section";
 import { FeaturesSection } from "@/components/landing/features-section";
 import { HeroSection } from "@/components/landing/hero-section";
 import { HowItWorksSection } from "@/components/landing/how-it-works-section";
 import { StackSection } from "@/components/landing/stack-section";
-import type { PostWithRelations } from "@/lib/content/types";
+import type { BlogPostsPage } from "@/lib/content/types";
 
 type HomePageProps = {
-  recentPosts: PostWithRelations[];
+  blogSection: {
+    categorySlug: string;
+    initialPage: BlogPostsPage;
+  };
 };
 
-export function HomePage({ recentPosts }: HomePageProps) {
+export function HomePage({ blogSection }: HomePageProps) {
   return (
     <>
       <HeroSection />
@@ -22,7 +25,14 @@ export function HomePage({ recentPosts }: HomePageProps) {
       <HowItWorksSection />
       <StackSection />
       <AudienceSection />
-      <BlogSection posts={recentPosts} />
+      <BlogCategoryGridSection
+        categorySlug={blogSection.categorySlug}
+        initialPage={blogSection.initialPage}
+        variant="landing"
+        eyebrow="Blog"
+        title="Insights sobre IA & automação"
+        viewAllHref="/blog"
+      />
       <FaqSection />
       <CtaSection />
     </>

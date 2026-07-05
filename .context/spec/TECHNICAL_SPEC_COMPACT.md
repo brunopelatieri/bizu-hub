@@ -126,6 +126,8 @@ post_attachments   id, post_id FK→posts(cascade), name, description, url, posi
 
 **Blog busca (spec 003):** `GET /api/blog/search?q=&category=` — ILIKE em title/excerpt/content; debounce 300 ms no client; preview (max 10) + grid; combina com filtro de categoria ativo.
 
+**Blog grade com scroll infinito (spec 004):** `GET /api/blog/posts?category=&cursor=&limit=6` — paginação keyset; 1º lote SSR em home/projetos via `getPublishedPostsPage()`; componente `BlogCategoryGridSection`.
+
 **Variáveis:** `DATABASE_URL` (runtime/API) · `DIRECT_URL` (migrations/Drizzle Kit).
 **Regra:** dados da app = Postgres próprio via Drizzle. `supabase.from()` proibido para CRUD da app.
 **Local dev setup:** baseline `0000_cloudy_miracleman` e `0001_flippant_marvel_apes` (já applied), then `npm run db:migrate:prod` applies `0002_dusty_squadron_supreme`.
@@ -140,6 +142,7 @@ Arquivo: `src/api/app.ts`
 |--------|------|-----------|
 | GET | `/api/health` | — |
 | GET | `/api/blog/search` | `zValidator("query", blogSearchQuerySchema)` — `q` (min 3), `category` (default `todos`) |
+| GET | `/api/blog/posts` | `zValidator("query", blogPostsQuerySchema)` — `category`, `cursor?`, `limit` (default 6) |
 | POST | `/api/contact` | `zValidator("json", contactMessageSchema)` |
 
 CORS removido — mesma origem. Reintroduzir se expor a outra origem no futuro.

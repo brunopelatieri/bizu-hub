@@ -2,7 +2,9 @@ import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { getDb } from "@/db";
 import { contactMessages } from "@/db/schema";
+import { getPublishedPostsPage } from "@/lib/content/posts.server";
 import { searchPublishedPosts } from "@/lib/content/search.server";
+import { blogPostsQuerySchema } from "@/lib/schemas/blog-posts-page";
 import { blogSearchQuerySchema } from "@/lib/schemas/blog-search";
 import { contactMessageSchema } from "@/lib/schemas/contact";
 
@@ -37,6 +39,36 @@ api.get(
       return c.json({ posts });
     } catch {
       return c.json({ error: "Falha na busca." }, 500);
+    }
+  },
+);
+
+api.get(
+  "/api/blog/posts",
+  zValidator("query", blogPostsQuerySchema, (result, c) => {
+    if (!result.success) {
+      return c.json(
+        {
+          error:
+            result.error.issues[0]?.message ??
+            "Parâmetros de listagem inválidos.",
+        },
+        400,
+      );
+    }
+  }),
+  async (c) => {
+    const { category, cursor, limit } = c.req.valid("query");
+
+    try {
+      const page = await getPublishedPostsPage({
+        categorySlug: category,
+        limit,
+        cursor,
+      });
+      return c.json(page);
+    } catch {
+      return c.json({ error: "Falha ao carregar posts." }, 500);
     }
   },
 );

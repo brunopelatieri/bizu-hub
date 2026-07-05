@@ -1,13 +1,21 @@
 import type { MetaFunction } from "react-router";
 import { HomePage } from "@/pages/home-page";
-import { getAllPosts } from "@/lib/content/posts.server";
+import { getPublishedPostsPage } from "@/lib/content/posts.server";
 import { siteConfig } from "@/lib/constants/navigation";
 import { buildMeta } from "@/lib/seo";
 import type { Route } from "./+types/home";
 
 export async function loader() {
-  const posts = await getAllPosts();
-  return { recentPosts: posts.slice(0, 3) };
+  const initialPage = await getPublishedPostsPage({
+    categorySlug: "todos",
+    limit: 6,
+  });
+  return {
+    blogSection: {
+      categorySlug: "todos" as const,
+      initialPage,
+    },
+  };
 }
 
 export const meta: MetaFunction = () =>
@@ -18,5 +26,5 @@ export const meta: MetaFunction = () =>
   });
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  return <HomePage recentPosts={loaderData.recentPosts} />;
+  return <HomePage blogSection={loaderData.blogSection} />;
 }
