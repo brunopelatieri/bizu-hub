@@ -41,7 +41,6 @@ React Router v7 Framework Mode + SSR global
 
 ```
 
-
 ## Como Clonar e Rodar (dev)
 
 ```bash
